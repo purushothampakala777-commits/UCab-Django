@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – UCAB{% endblock %}
+{% block roles %}admin{% endblock %}
+{% block content %}
+<div class="container-fluid container-xl py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <div class="glass side" id="side">
+        <div class="fw-bold mb-3 px-2">Admin Panel</div>
+        <a href="#" data-tab="overview" class="active">🏠 Overview</a>
+        <a href="#" data-tab="users">👥 Users</a>
+        <a href="#" data-tab="drivers">🚗 Drivers</a>
+        <a href="#" data-tab="rides">🗺️ Rides</a>
+        <a href="/django-admin/">⚙️ Django admin</a>
+      </div>
+    </div>
+    <div class="col-lg-9">
+      <h1 class="mb-3">Admin Dashboard</h1>
+      <div class="seg mb-4" id="tabs" style="max-width:520px">
+        <button class="active" data-tab="overview">Overview</button>
+        <button data-tab="users">Users</button>
+        <button data-tab="drivers">Drivers</button>
+        <button data-tab="rides">Rides</button>
+      </div>
+      <div id="content"><div class="spinner-ucab"></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/pages/admin_dashboard.js"></script>{% endblock %}

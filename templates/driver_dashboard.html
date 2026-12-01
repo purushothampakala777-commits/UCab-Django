@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Driver Dashboard – UCAB{% endblock %}
+{% block roles %}driver{% endblock %}
+{% block content %}
+<div class="container-fluid container-xl py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "partials/driver_sidebar.html" with active="dashboard" %}</div>
+    <div class="col-lg-9">
+      <h1 class="mb-3">Driver Dashboard</h1>
+      <div id="notice"></div>
+      <div class="glass p-4 mb-4 d-flex justify-content-between align-items-center">
+        <div>
+          <h4 class="mb-1">Availability</h4>
+          <div id="avail-text" class="small text-2">–</div>
+        </div>
+        <div class="form-check form-switch m-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="avail" aria-label="Online">
+        </div>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="glass p-3"><div class="stat-value" style="color:var(--success)" id="s-today">–</div><div class="stat-label">Today's Earnings</div></div></div>
+        <div class="col-6 col-md-3"><div class="glass p-3"><div class="stat-value" style="color:var(--primary-light)" id="s-rides">–</div><div class="stat-label">Total Rides</div></div></div>
+        <div class="col-6 col-md-3"><div class="glass p-3"><div class="stat-value" style="color:var(--warning)" id="s-rating">–</div><div class="stat-label">Rating</div></div></div>
+        <div class="col-6 col-md-3"><div class="glass p-3"><div class="stat-value" style="color:var(--secondary)" id="s-total">–</div><div class="stat-label">Total Earnings</div></div></div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Ride requests</h4>
+        <span id="live" class="small text-2"></span>
+      </div>
+      <div id="requests"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/pages/driver_dashboard.js"></script>{% endblock %}

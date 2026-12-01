@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Your Rides – UCAB{% endblock %}
+{% block roles %}user{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:900px">
+  <h1 class="mb-3">Your Rides</h1>
+  <div class="seg mb-4" id="filters" style="max-width:480px">
+    <button class="active" data-s="">All</button>
+    <button data-s="completed">Completed</button>
+    <button data-s="cancelled">Cancelled</button>
+    <button data-s="requested,accepted,in_progress">Active</button>
+  </div>
+  <div id="list"></div>
+  <div class="text-center"><button class="btn btn-ghost d-none" id="more">Load more</button></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  UCAB.guard();
+  let status = "", page = 1;
+  const list = document.getElementById("list"), more = document.getElementById("more");
+  async function load(reset) {
+    if (reset) { page = 1; list.innerHTML = `<div class="spinner-ucab"></div>`; }
+    try {
+      const q = new URLSearchParams({ page });
+      if (status) q.set("status", status);
+      const data = await UCAB.api(`/rides/history/?${q}`);
+      if (reset) list.innerHTML = "";
+      list.insertAdjacentHTML("beforeend", data.results.map((r) => UCAB.rideCard(r, { link: `/rides/${r.id}/track/` })).join(""));
+      if (!list.children.length) list.innerHTML = `<div class="glass empty">No rides found.</div>`;
+      more.classList.toggle("d-none", !data.next);
+    } catch (e) { UCAB.toast(e.message, "error"); }
+  }
+  document.querySelectorAll("#filters button").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("#filters button").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active"); status = b.dataset.s; load(true);
+  });
+  more.onclick = () => { page += 1; load(false); };
+  load(true);
+})();
+</script>
+{% endblock %}

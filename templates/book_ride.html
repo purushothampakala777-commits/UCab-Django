@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Book a Ride – UCAB{% endblock %}
+{% block roles %}user{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="mb-3">Book a Ride</h1>
+  <div id="active-banner"></div>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="glass p-4">
+        <div class="mb-3 ac-wrap">
+          <label class="form-label" for="pickup"><span class="dot-pick me-2"></span>Pickup location</label>
+          <div class="input-group">
+            <input class="form-control" id="pickup" placeholder="Search pickup or tap the map" autocomplete="off">
+            <button class="btn btn-ghost" id="locate" type="button" title="Use my location">◎</button>
+          </div>
+          <div class="ac-list d-none" id="pickup-list"></div>
+        </div>
+        <div class="mb-3 ac-wrap">
+          <label class="form-label" for="drop"><span class="dot-drop me-2"></span>Drop-off location</label>
+          <input class="form-control" id="drop" placeholder="Search destination or tap the map" autocomplete="off">
+          <div class="ac-list d-none" id="drop-list"></div>
+        </div>
+        <div id="trip-info" class="small text-2 mb-3"></div>
+        <div id="vehicles" class="row g-2 mb-3"></div>
+        <div class="mb-3">
+          <label class="form-label" for="payment">Payment method</label>
+          <select class="form-select" id="payment">
+            <option value="cash">💵 Cash</option>
+            <option value="card">💳 Card</option>
+            <option value="wallet">👛 Wallet</option>
+          </select>
+          <div class="small text-2 mt-1" id="wallet-note"></div>
+        </div>
+        <button class="btn btn-ucab w-100 py-2" id="book-btn" disabled>Confirm Booking</button>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div id="map" class="map"></div>
+      <div class="small text-2 mt-2">Tip: tap the map to set the pickup first, then the drop-off.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block libs %}<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>{% endblock %}
+{% block scripts %}<script src="/static/js/pages/book_ride.js"></script>{% endblock %}

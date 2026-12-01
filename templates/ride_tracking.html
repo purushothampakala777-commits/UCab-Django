@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Track Ride – UCAB{% endblock %}
+{% block roles %}user{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Your Ride <span id="ride-no" class="text-2 fs-5"></span></h1>
+    <span id="live" class="small text-2">● connecting…</span>
+  </div>
+  <div class="glass p-4 mb-4">
+    <div class="timeline" id="timeline"></div>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-5" id="panel"><div class="spinner-ucab"></div></div>
+    <div class="col-lg-7"><div id="map" class="map"></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block libs %}<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>{% endblock %}
+{% block scripts %}<script src="/static/js/pages/ride_tracking.js"></script>{% endblock %}

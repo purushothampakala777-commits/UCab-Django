@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Profile – UCAB{% endblock %}
+{% block roles %}user{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:960px">
+  <h1 class="mb-4">My Profile</h1>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="glass p-4 mb-4">
+        <h5 class="mb-3">Personal details</h5>
+        <form id="profile-form">
+          <div class="mb-3"><label class="form-label" for="name">Full name</label><input class="form-control" id="name" maxlength="60" required></div>
+          <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" disabled></div>
+          <div class="mb-3"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" maxlength="15"></div>
+          <button class="btn btn-ucab" id="save-btn" type="submit">Save changes</button>
+        </form>
+      </div>
+      <div class="glass p-4">
+        <h5 class="mb-3">Change password</h5>
+        <form id="pw-form">
+          <div class="mb-3"><label class="form-label" for="cur">Current password</label><input class="form-control" id="cur" type="password" required autocomplete="current-password"></div>
+          <div class="mb-3"><label class="form-label" for="new">New password</label><input class="form-control" id="new" type="password" minlength="6" required autocomplete="new-password"></div>
+          <button class="btn btn-ghost" id="pw-btn" type="submit">Update password</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass p-4">
+        <h5 class="mb-1">👛 Wallet</h5>
+        <div class="stat-value mb-3" style="color:var(--success)" id="wallet">–</div>
+        <label class="form-label" for="amount">Add money</label>
+        <div class="d-flex gap-2 mb-2">
+          <input class="form-control" id="amount" type="number" min="1" max="10000" placeholder="Amount (₹)">
+          <button class="btn btn-ucab" id="topup-btn">Top up</button>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-ghost btn-sm quick" data-a="100">+₹100</button>
+          <button class="btn btn-ghost btn-sm quick" data-a="250">+₹250</button>
+          <button class="btn btn-ghost btn-sm quick" data-a="500">+₹500</button>
+        </div>
+        <p class="small text-2 mt-3 mb-0">Demo wallet – no real payment is taken.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(async () => {
+  UCAB.guard();
+  const $ = (id) => document.getElementById(id);
+  const fill = (u) => {
+    $("name").value = u.name; $("email").value = u.email; $("phone").value = u.phone || "";
+    $("wallet").textContent = UCAB.money(u.wallet_balance);
+    UCAB.setUser(u); UCAB.renderNav();
+  };
+  try { fill(await UCAB.api("/auth/me/")); } catch (e) { UCAB.toast(e.message, "error"); }
+
+  $("profile-form").onsubmit = (e) => {
+    e.preventDefault();
+    UCAB.withButton($("save-btn"), async () => {
+      fill(await UCAB.api("/auth/profile/", { method: "PUT", body: { name: $("name").value.trim(), phone: $("phone").value.trim() } }));
+      UCAB.toast("Profile updated.", "success");
+    });
+  };
+  $("pw-form").onsubmit = (e) => {
+    e.preventDefault();
+    UCAB.withButton($("pw-btn"), async () => {
+      await UCAB.api("/auth/change-password/", { method: "PUT", body: { current_password: $("cur").value, new_password: $("new").value } });
+      $("pw-form").reset();
+      UCAB.toast("Password updated.", "success");
+    });
+  };
+  const topup = (amount) => UCAB.withButton($("topup-btn"), async () => {
+    fill(await UCAB.api("/auth/wallet/topup/", { method: "POST", body: { amount } }));
+    $("amount").value = "";
+    UCAB.toast(`Added ${UCAB.money(amount)} to your wallet.`, "success");
+  });
+  $("topup-btn").onclick = () => topup(Number($("amount").value));
+  document.querySelectorAll(".quick").forEach((b) => b.onclick = () => topup(Number(b.dataset.a)));
+})();
+</script>
+{% endblock %}

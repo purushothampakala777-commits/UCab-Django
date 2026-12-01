@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="blob one"></div><div class="blob two"></div>
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge-status st-in_progress mb-3 d-inline-block">Safe · Affordable · Real-time</span>
+        <h1 class="display-4 mb-3">Your Ride, <span class="gradient-text">Your Way</span></h1>
+        <p class="lead text-2 mb-4">Book a cab in seconds, track your driver live on the map, and ride with
+          OTP-verified pickups. Built with Python, Django and Django Channels.</p>
+        <div class="d-flex gap-3 flex-wrap" id="hero-actions">
+          <a href="/register/" class="btn btn-ucab btn-lg">Get Started</a>
+          <a href="/login/" class="btn btn-ghost btn-lg">I have an account</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="glass p-4">
+          <h5 class="mb-3">Choose your ride</h5>
+          <div class="row g-3">
+            <div class="col-6"><div class="glass glass-hover p-3 text-center"><div class="vehicle-icon">🏍️</div><strong>Bike</strong><div class="small text-2">1 seat · Fastest</div></div></div>
+            <div class="col-6"><div class="glass glass-hover p-3 text-center"><div class="vehicle-icon">🛺</div><strong>Auto</strong><div class="small text-2">3 seats · Economical</div></div></div>
+            <div class="col-6"><div class="glass glass-hover p-3 text-center"><div class="vehicle-icon">🚗</div><strong>Sedan</strong><div class="small text-2">4 seats · Comfortable</div></div></div>
+            <div class="col-6"><div class="glass glass-hover p-3 text-center"><div class="vehicle-icon">🚙</div><strong>SUV</strong><div class="small text-2">6 seats · Premium</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container">
+  <h2 class="text-center mb-4">Why UCAB?</h2>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="glass glass-hover p-4 h-100"><div class="fs-2 mb-2">📍</div><h5>Live tracking</h5><p class="text-2 mb-0">Follow your driver on the map in real time over WebSockets – no page refresh needed.</p></div></div>
+    <div class="col-md-4"><div class="glass glass-hover p-4 h-100"><div class="fs-2 mb-2">🔐</div><h5>OTP-verified pickup</h5><p class="text-2 mb-0">Every ride gets a 4-digit OTP, so the right passenger always boards the right cab.</p></div></div>
+    <div class="col-md-4"><div class="glass glass-hover p-4 h-100"><div class="fs-2 mb-2">💸</div><h5>Upfront fares</h5><p class="text-2 mb-0">See the fare for every vehicle type before you book, calculated from distance and time.</p></div></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  const u = UCAB.user();
+  if (u) {
+    document.getElementById("hero-actions").innerHTML =
+      `<a href="${UCAB.homeFor(u.role)}" class="btn btn-ucab btn-lg">Go to my dashboard</a>`;
+  }
+</script>
+{% endblock %}

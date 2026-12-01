@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Login – UCAB{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:460px">
+  <div class="glass p-4 p-md-5">
+    <h2 class="text-center gradient-text mb-1">Welcome Back</h2>
+    <p class="text-center text-2 mb-4">Sign in to continue your journey</p>
+    <div class="seg mb-4" id="role-tabs">
+      <button type="button" class="active" data-role="user">User</button>
+      <button type="button" data-role="driver">Driver</button>
+      <button type="button" data-role="admin">Admin</button>
+    </div>
+    <form id="login-form" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" type="email" placeholder="Enter your email" required autocomplete="email">
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" id="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+      <button class="btn btn-ucab w-100 py-2" id="login-btn" type="submit">Sign In</button>
+    </form>
+    <div class="text-center mt-3">
+      <button class="btn btn-sm btn-ghost" id="demo-btn" type="button">Fill Demo Credentials (user)</button>
+    </div>
+    <p class="text-center text-2 small mt-3 mb-0">Don't have an account? <a href="/register/">Sign Up</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  if (UCAB.user()) location.replace(UCAB.homeFor(UCAB.user().role));
+  const DEMO = { user: ["user@ucab.com", "user123"], driver: ["driver@ucab.com", "driver123"] };
+  let role = "user";
+  const demoBtn = document.getElementById("demo-btn");
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+  document.querySelectorAll("#role-tabs button").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("#role-tabs button").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    role = b.dataset.role;
+    demoBtn.classList.toggle("d-none", !DEMO[role]);
+    demoBtn.textContent = `Fill Demo Credentials (${role})`;
+  });
+  demoBtn.onclick = () => {
+    [email.value, password.value] = DEMO[role];
+  };
+  document.getElementById("login-form").onsubmit = (e) => {
+    e.preventDefault();
+    UCAB.withButton(document.getElementById("login-btn"), async () => {
+      const data = await UCAB.api("/auth/login/", {
+        method: "POST", auth: false,
+        body: { email: email.value.trim(), password: password.value },
+      });
+      if (data.user.role !== role) {
+        UCAB.toast(`Signed in as ${data.user.role} (selected tab was ${role}).`, "warning");
+      }
+      UCAB.saveSession(data);
+      const next = new URLSearchParams(location.search).get("next");
+      location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : UCAB.homeFor(data.user.role);
+    });
+  };
+</script>
+{% endblock %}

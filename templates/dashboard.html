@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – UCAB{% endblock %}
+{% block roles %}user{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="mb-1" id="welcome">Welcome back! 👋</h1>
+  <p class="text-2 mb-4">Where would you like to go today?</p>
+  <div id="active-ride"></div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><a href="/book/" class="text-decoration-none"><div class="glass glass-hover p-4 text-center h-100"><div class="fs-3">🗺️</div><strong style="color:var(--primary-light)">Book a Ride</strong><div class="small text-2">Find a ride now</div></div></a></div>
+    <div class="col-6 col-lg-3"><a href="/history/" class="text-decoration-none"><div class="glass glass-hover p-4 text-center h-100"><div class="fs-3">🕒</div><strong style="color:var(--secondary)">View History</strong><div class="small text-2">Past rides</div></div></a></div>
+    <div class="col-6 col-lg-3"><a href="/profile/" class="text-decoration-none"><div class="glass glass-hover p-4 text-center h-100"><div class="fs-3">👤</div><strong style="color:var(--accent)">My Profile</strong><div class="small text-2">Edit details &amp; wallet</div></div></a></div>
+    <div class="col-6 col-lg-3"><a href="/help/" class="text-decoration-none"><div class="glass glass-hover p-4 text-center h-100"><div class="fs-3">❓</div><strong style="color:var(--warning)">Get Help</strong><div class="small text-2">Support center</div></div></a></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-3"><div class="glass p-4"><div class="stat-value" style="color:var(--primary-light)" id="s-rides">–</div><div class="stat-label">Total Rides</div></div></div>
+    <div class="col-md-6 col-lg-3"><div class="glass p-4"><div class="stat-value" style="color:var(--secondary)" id="s-spent">–</div><div class="stat-label">Total Spent</div></div></div>
+    <div class="col-md-6 col-lg-3"><div class="glass p-4"><div class="stat-value" style="color:var(--success)" id="s-wallet">–</div><div class="stat-label">Wallet Balance</div></div></div>
+    <div class="col-md-6 col-lg-3"><div class="glass p-4"><div class="stat-value" style="color:var(--accent)" id="s-since">–</div><div class="stat-label">Member Since</div></div></div>
+  </div>
+  <h4 class="mt-5 mb-3">Recent rides</h4>
+  <div id="recent"><div class="spinner-ucab"></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(async () => {
+  const me = UCAB.guard();
+  document.getElementById("welcome").textContent = `Welcome back, ${me.name.split(" ")[0]}! 👋`;
+  try {
+    const [s, hist] = await Promise.all([UCAB.api("/rides/summary/"), UCAB.api("/rides/history/?page_size=3")]);
+    document.getElementById("s-rides").textContent = s.total_rides;
+    document.getElementById("s-spent").textContent = UCAB.money(s.total_spent);
+    document.getElementById("s-wallet").textContent = UCAB.money(s.wallet_balance);
+    document.getElementById("s-since").textContent = new Date(s.member_since).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+    if (s.active_ride_id) {
+      document.getElementById("active-ride").innerHTML = `
+        <div class="glass p-3 mb-4 d-flex justify-content-between align-items-center" style="border-color:var(--primary)">
+          <span>🚕 You have a ride in progress.</span>
+          <a class="btn btn-ucab btn-sm" href="/rides/${s.active_ride_id}/track/">Track ride</a>
+        </div>`;
+    }
+    document.getElementById("recent").innerHTML = hist.results.length
+      ? hist.results.map((r) => UCAB.rideCard(r, { link: `/rides/${r.id}/track/` })).join("")
+      : `<div class="glass empty">No rides yet – <a href="/book/">book your first ride</a>.</div>`;
+  } catch (e) { UCAB.toast(e.message, "error"); }
+})();
+</script>
+{% endblock %}

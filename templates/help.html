@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Help – UCAB{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:860px">
+  <h1 class="mb-2">Help &amp; Support</h1>
+  <p class="text-2 mb-4">Answers to the most common questions about riding and driving with UCAB.</p>
+  <div class="accordion accordion-ucab" id="faq"></div>
+  <div class="glass p-4 mt-4">
+    <h5>Still need help?</h5>
+    <p class="text-2 mb-0">This is an educational demo project. For questions about the code, please open an issue on the project's GitHub repository.</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const FAQ = [
+    ["How do I book a ride?", "Open Book Ride, search or tap the map to set your pickup and drop-off, pick a vehicle and payment method, then press Confirm Booking. Nearby drivers are notified instantly."],
+    ["How is the fare calculated?", "Fare = base fare + per-km rate × distance + per-minute rate × estimated time. Bike ₹20 + ₹5/km + ₹0.5/min, Auto ₹30 + ₹8/km + ₹1/min, Sedan ₹50 + ₹12/km + ₹1.5/min, SUV ₹80 + ₹18/km + ₹2/min."],
+    ["What is the ride OTP?", "When a driver accepts your ride you will see a 4-digit OTP on the tracking screen. Share it with the driver only after you have boarded – the ride cannot start without it."],
+    ["Can I cancel a ride?", "Yes, you can cancel while the ride is requested or accepted. Once the driver has started the trip it can no longer be cancelled."],
+    ["How do I pay?", "Choose cash, card or wallet when booking. Wallet rides are paid automatically when the trip ends; for cash or card, confirm payment on the tracking screen after the ride."],
+    ["How do I become a driver?", "Register with the Driver option and enter your vehicle and licence details. An administrator verifies your account, after which you can go online and receive ride requests."],
+    ["Why can't I see live driver location?", "Live tracking needs the driver's browser to share location. Make sure location permission is allowed and the page stays open during the ride."],
+  ];
+  document.getElementById("faq").innerHTML = FAQ.map(([q, a], i) => `
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button ${i ? "collapsed" : ""}" type="button" data-bs-toggle="collapse" data-bs-target="#f${i}">${q}</button></h2>
+      <div id="f${i}" class="accordion-collapse collapse ${i ? "" : "show"}" data-bs-parent="#faq"><div class="accordion-body">${a}</div></div>
+    </div>`).join("");
+</script>
+{% endblock %}

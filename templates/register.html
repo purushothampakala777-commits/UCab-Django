@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Register – UCAB{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:560px">
+  <div class="glass p-4 p-md-5">
+    <h2 class="text-center gradient-text mb-1">Create Account</h2>
+    <p class="text-center text-2 mb-4">Join UCAB as a passenger or a driver</p>
+    <div class="seg mb-4" id="role-tabs">
+      <button type="button" class="active" data-role="user">🧑 Passenger</button>
+      <button type="button" data-role="driver">🚗 Driver</button>
+    </div>
+    <form id="reg-form" novalidate>
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label" for="name">Full name</label><input class="form-control" id="name" required maxlength="60"></div>
+        <div class="col-md-6"><label class="form-label" for="email">Email</label><input class="form-control" id="email" type="email" required></div>
+        <div class="col-md-6"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" maxlength="15" placeholder="10-digit mobile"></div>
+        <div class="col-12"><label class="form-label" for="password">Password</label><input class="form-control" id="password" type="password" minlength="6" required autocomplete="new-password" placeholder="At least 6 characters"></div>
+      </div>
+      <div id="driver-fields" class="row g-3 mt-1 d-none">
+        <div class="col-12"><hr class="border-secondary"><h6 class="mb-0">Vehicle details</h6></div>
+        <div class="col-md-6"><label class="form-label" for="vehicle_type">Vehicle type</label>
+          <select class="form-select" id="vehicle_type">
+            <option value="sedan">🚗 Sedan</option><option value="suv">🚙 SUV</option>
+            <option value="auto">🛺 Auto</option><option value="bike">🏍️ Bike</option>
+          </select></div>
+        <div class="col-md-6"><label class="form-label" for="vehicle_name">Vehicle model</label><input class="form-control" id="vehicle_name" placeholder="Maruti Swift Dzire"></div>
+        <div class="col-md-6"><label class="form-label" for="vehicle_number">Vehicle number</label><input class="form-control" id="vehicle_number" placeholder="AP03AB1234"></div>
+        <div class="col-md-6"><label class="form-label" for="vehicle_color">Colour</label><input class="form-control" id="vehicle_color" placeholder="White"></div>
+        <div class="col-12"><label class="form-label" for="licence_number">Driving licence number</label><input class="form-control" id="licence_number"></div>
+        <div class="col-12 small text-2">Driver accounts are reviewed by an admin before you can go online.</div>
+      </div>
+      <button class="btn btn-ucab w-100 py-2 mt-4" id="reg-btn" type="submit">Create Account</button>
+    </form>
+    <p class="text-center text-2 small mt-3 mb-0">Already have an account? <a href="/login/">Sign In</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  let role = "user";
+  document.querySelectorAll("#role-tabs button").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("#role-tabs button").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    role = b.dataset.role;
+    document.getElementById("driver-fields").classList.toggle("d-none", role !== "driver");
+  });
+  const val = (id) => document.getElementById(id).value.trim();
+  document.getElementById("reg-form").onsubmit = (e) => {
+    e.preventDefault();
+    const body = { name: val("name"), email: val("email"), phone: val("phone"),
+                   password: document.getElementById("password").value, role };
+    if (role === "driver") {
+      body.vehicle = {};
+      ["vehicle_type", "vehicle_name", "vehicle_number", "vehicle_color", "licence_number"]
+        .forEach((k) => body.vehicle[k] = val(k));
+    }
+    UCAB.withButton(document.getElementById("reg-btn"), async () => {
+      const data = await UCAB.api("/auth/register/", { method: "POST", auth: false, body });
+      UCAB.saveSession(data);
+      location.href = UCAB.homeFor(data.user.role);
+    });
+  };
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Earnings – UCAB Driver{% endblock %}
+{% block roles %}driver{% endblock %}
+{% block content %}
+<div class="container-fluid container-xl py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "partials/driver_sidebar.html" with active="earnings" %}</div>
+    <div class="col-lg-9">
+      <h1 class="mb-3">Earnings &amp; Rides</h1>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="glass p-3"><div class="stat-value" style="color:var(--success)" id="s-today">–</div><div class="stat-label">Today (<span id="s-today-n">0</span> rides)</div></div></div>
+        <div class="col-md-4"><div class="glass p-3"><div class="stat-value" style="color:var(--secondary)" id="s-total">–</div><div class="stat-label">Total Earnings</div></div></div>
+        <div class="col-md-4"><div class="glass p-3"><div class="stat-value" style="color:var(--primary-light)" id="s-rides">–</div><div class="stat-label">Completed Rides</div></div></div>
+      </div>
+      <div class="glass p-3 mb-4" id="vehicle"></div>
+      <h4 class="mb-3">My rides</h4>
+      <div id="list"><div class="spinner-ucab"></div></div>
+      <div class="text-center"><button class="btn btn-ghost d-none" id="more">Load more</button></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(async () => {
+  UCAB.guard();
+  const $ = (id) => document.getElementById(id);
+  let page = 1;
+  try {
+    const s = await UCAB.api("/drivers/stats/");
+    $("s-today").textContent = UCAB.money(s.today_earnings);
+    $("s-today-n").textContent = s.today_rides;
+    $("s-total").textContent = UCAB.money(s.total_earnings);
+    $("s-rides").textContent = s.total_rides;
+    const d = s.driver;
+    $("vehicle").innerHTML = `${UCAB.VEHICLE_ICON[d.vehicle_type] || ""} <strong>${UCAB.esc(d.vehicle_name)}</strong>
+      · ${UCAB.esc(d.vehicle_color)} · ${UCAB.esc(d.vehicle_number)} · Licence ${UCAB.esc(d.licence_number)}
+      · ${d.is_verified ? '<span style="color:var(--success)">Verified ✔</span>' : '<span style="color:var(--warning)">Pending verification</span>'}`;
+  } catch (e) { UCAB.toast(e.message, "error"); }
+  async function load() {
+    const data = await UCAB.api(`/rides/history/?page=${page}`);
+    if (page === 1) $("list").innerHTML = "";
+    $("list").insertAdjacentHTML("beforeend", data.results.map((r) => UCAB.rideCard(r, { link: `/driver/rides/${r.id}/` })).join(""));
+    if (!$("list").children.length) $("list").innerHTML = `<div class="glass empty">No rides yet.</div>`;
+    $("more").classList.toggle("d-none", !data.next);
+  }
+  $("more").onclick = () => { page += 1; load().catch((e) => UCAB.toast(e.message, "error")); };
+  load().catch((e) => UCAB.toast(e.message, "error"));
+})();
+</script>
+{% endblock %}
